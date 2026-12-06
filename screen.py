@@ -1,5 +1,9 @@
 from tkinter import *
-
+import puck
+import time
+import movement
+playbutton = True
+krazek = puck
 root = Tk()
 root.title("Ruch")
 #Turning off ability for resizing screen
@@ -33,7 +37,8 @@ SurfaceFrame.pack(ipadx=10, ipady=10)
 
 #Possible user changes for Puck
 Label(PuckFrame, text="Masa", fg="white", bg="#34495E").pack(pady=5)
-Scale(PuckFrame, orient="horizontal", length=150, bg="#34495E", fg="white", highlightthickness=0).pack()
+Masa = Scale(PuckFrame, orient="horizontal", length=150, bg="#34495E", fg="white", highlightthickness=0)
+Masa.pack()
 
 Label(PuckFrame, text="Promien", bg="#34495E", fg="white").pack(pady=5)
 Scale(PuckFrame, orient="horizontal", length=150, highlightthickness=0, bg="#34495E", fg="white").pack()
@@ -65,5 +70,10 @@ Label(InfoFrame, text="Predkosc: ", bg="#34495E", fg="white").pack(pady=3)
 
 
 #------------------------------------------------------RIGHT SIDE-------------------------------------------------------#
+while playbutton:
+    t = time.time()
+    krazek.setmass(Masa.getvar())
 
+    time.sleep(t-time.time()+0.025)
+    break
 root.mainloop()
