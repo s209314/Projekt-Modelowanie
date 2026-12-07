@@ -6,7 +6,7 @@ class puck:
         self.x=np.array((0,0))
         self.weights = (i * 0.02 for i in range(100))
         self.mi = 0
-        self.nu = 0
+        self.nu = 0.0000001
         self.thickness = 0.000001
         self.r=1
         self.m=10
@@ -15,9 +15,18 @@ class puck:
     def setmi(self, tarcie):
         self.mi = tarcie
     def liniowy(self, t=0.025):
-        self.dv = self.v *self.nu / self.thickness * np.pi*self.r**2 / self.m
+        try:
+            dvx=float()
+            dvx = self.v[0] *self.nu / self.thickness * np.pi*self.r**2 / self.m
+            self.v[0] = self.v[0] - dvx * t
+        except:
+            self.v[0]=0
+        try:
+            dvy = self.v[1] * self.nu / self.thickness * np.pi * self.r ** 2 / self.m
+            self.v[1] = self.v[1] - dvy * t
+        except:
+            self.v[1]=0
         domega = np.pi*self.r**2 * self.omega *self.nu /self.m /self.thickness
-        self.v = self.v - self.dv*t
         self.omega = self.omega - domega*t
     def zderzenie(self, walldirection):
         k = walldirection(self.x,self.v)
@@ -40,23 +49,23 @@ class puck:
         end = self.x + self.v * t
         for i in self.weights:
             point = (start * i + end * (2 - i))
-            if borderfunction(point):
+            if not borderfunction(point):
                 return i * t / 2
-            return t
-    def ruch(self, borderfunction, t):
+        return t
+    def ruch(self, borderfunction,walldirection, t=0.025):
         t0 = self.boundscheck(borderfunction, t)
         t = t - t0
         self.x= self.x + self.v*t0
         self.liniowy(t0)
         if t>0:
-            self.zderzenie()
-            self.ruch(t0)
-    def przyspieszaniex(self):
-        self.x[0] = self.x[0] +10
-    def przyspieszaniey(self):
-        self.x[1] = self.x[1] +10
-    def przyspieszanieomega(self):
-        self.omega = self.omega + 1
+            self.zderzenie(walldirection)
+            self.ruch(borderfunction,walldirection,t0)
+    def przyspieszaniex(self, delta):
+        self.v[0] = self.v[0] + delta
+    def przyspieszaniey(self, delta):
+        self.v[1] = self.v[1] +delta
+    def przyspieszanieomega(self,delta):
+        self.omega = self.omega + delta
     def predkosc(self):
         return self.v
     def predkoscobr(self):
