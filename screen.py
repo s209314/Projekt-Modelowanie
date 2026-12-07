@@ -3,7 +3,7 @@ import puck
 import time
 import movement
 playbutton = True
-krazek = puck
+krazek = puck.puck()
 root = Tk()
 root.title("Ruch")
 #Turning off ability for resizing screen
@@ -70,10 +70,50 @@ Label(InfoFrame, text="Predkosc: ", bg="#34495E", fg="white").pack(pady=3)
 
 
 #------------------------------------------------------RIGHT SIDE-------------------------------------------------------#
+
+#Creating Canvas
+canvas = Canvas(Rightframe, bg="#D5DBDB")
+canvas.pack(fill="both", expand=True)
+
+#creating a puck
+r1 = canvas.create_oval(10, 10, 50, 50, fill="red")
+
+
+
+
+
+#------------------------------------------------------FUNCTIONALITY----------------------------------------------------#
 while playbutton:
     t = time.time()
-    krazek.setmass(Masa.getvar())
-
+    krazek.setmass(Masa.get())
+    print(krazek.m)
     time.sleep(t-time.time()+0.025)
     break
+
+#Really basic movement with only possible one button pressed at the same time
+def move(event):
+    x1, y1, x2, y2 = canvas.coords(r1)
+    print(canvas.coords(r1))
+    x = 0
+    y = 0
+
+    #Checking if puck won't get out from canvas
+    if(event.keysym == "Up"):
+        if(y1 - 5 > 0):
+            y -= 5
+    if (event.keysym == "Down"):
+        if(y2 + 5 < 580):
+            y += 5
+    if (event.keysym == "Left"):
+        if (x1 - 5 > 0):
+            x -= 5
+    if (event.keysym == "Right"):
+        if(x2 + 5 < 780):
+            x += 5
+    canvas.move(r1, x, y)
+
+
+#setting a movement for a puck
+root.bind("<KeyPress>", lambda event: move(event))
+
 root.mainloop()
