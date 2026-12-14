@@ -1,9 +1,9 @@
 import numpy as np
 class puck:
     def __init__(self):
-        self.v=np.array((0,0))
+        self.v=np.array((0.0,0.0))
         self.omega=0
-        self.x=np.array((0,0))
+        self.x=np.array((0.0,0.0))
         self.weights = (i * 0.02 for i in range(100))
         self.mi = 0
         self.nu = 0.0000001

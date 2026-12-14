@@ -5,26 +5,8 @@ import time
 from movement import *
 playbutton = False
 krazek = puck()
-def operacja():
-    global playbutton
-    global Inic
-    if playbutton:
-        playbutton = False
-        Inic.config(text="Start")
-    else:
-        playbutton = True
-        Inic.config(text="Stop")
-def zmiana(label,str):
-    label.config(text=str)
+
 root = Tk()
-def speedd(event):
-    krazek.przyspieszaniex(10)
-def speedw(event):
-    krazek.przyspieszaniey(10)
-root.bind("<d>", speedd)
-root.bind("<w>",speedw)
-root.bind("<s>" ,krazek.przyspieszaniey(-10))
-root.bind("<a>", krazek.przyspieszaniey(-10))
 root.title("Ruch")
 #Turning off ability for resizing screen
 root.resizable(False, False)
@@ -44,6 +26,62 @@ Rightframe.pack_propagate(False)
 Leftframe.grid(row=0, column=0, sticky="nsew")
 Rightframe.grid(row=0, column=1, sticky="nsew")
 
+
+
+def operacja():
+    global playbutton
+    global Inic
+    if playbutton:
+        playbutton = False
+        Inic.config(text="Start")
+    else:
+        playbutton = True
+        Inic.config(text="Stop")
+def zmiana(label,str):
+    label.config(text=str)
+
+#Really basic movement with only possible one button pressed at the same time
+def move(event):
+    x1, y1, x2, y2 = canvas.coords(r1)
+    print(canvas.coords(r1))
+
+    #Checking if puck won't get out from canvas
+    if(event.keysym == "Up"):
+        krazek.przyspieszaniey(-1)
+    if (event.keysym == "Down"):
+        krazek.przyspieszaniey(1)
+    if (event.keysym == "Left"):
+        krazek.przyspieszaniex(-1)
+    if (event.keysym == "Right"):
+        krazek.przyspieszaniex(1)
+    if (event.keysym.lower() == "e"):
+        krazek.przyspieszanieomega(-1)
+    if (event.keysym.lower() == "q"):
+        krazek.przyspieszanieomega(1)
+
+def krazekloop():
+    root.after(10, krazekloop)
+    if playbutton:
+
+        #L  x: -0.04 #R  x: 18.2
+        if(krazek.x[0] < -0.04 or krazek.x[0] > 18.12):
+            krazek.przyspieszaniex(2 * (-krazek.v[0]))
+        #U y: -0.02  #D Y:13.12
+        if(krazek.x[1] < -0.0200 or krazek.x[1] > 13.1200):
+            krazek.przyspieszaniey(2 * (-krazek.v[1]))
+
+
+        krazek.ruch(boundfunction,walldirection)
+        Speed1.configure(text="Prędkość(x): {}".format(round(krazek.v[0], 4)))
+        Speed2.configure(text="Prędkość(y): {}".format(round(krazek.v[1], 4)))
+        Pos.configure(text="Pozycja: {}".format(np.round(krazek.x, 4)))
+        Obrot.configure(text="Predkosc obrotowa: {}".format(np.round(krazek.omega, 4)))
+        canvas.move(r1, krazek.v[0], krazek.v[1])
+krazekloop()
+
+
+#setting a movement for a puck
+root.bind("<KeyPress>", lambda event: move(event))
 
 #------------------------------------------------------LEFT SIDE-------------------------------------------------------#
 
@@ -84,29 +122,44 @@ InfoFrame.pack(padx=5, pady=20, side="bottom")
 #Creating Labels for showing user all the data
 Masanapis = Label(InfoFrame, text="Predkosc: ", bg="#34495E", fg="white")
 Masanapis.pack(pady=3)
+
 Pos = Label(InfoFrame, text="Pozycja: ", bg="#34495E", fg="white")
 Pos.pack(pady=3)
+
 Speed1 = Label(InfoFrame, text="Predkosc: ", bg="#34495E", fg="white")
 Speed1.pack(pady=3)
+
 Speed2 = Label(InfoFrame, text="Predkosc: ", bg="#34495E", fg="white")
 Speed2.pack(pady=3)
-Label(InfoFrame, text="Predkosc obrotowa: ", bg="#34495E", fg="white").pack(pady=3)
+
+Obrot = Label(InfoFrame, text="Predkosc obrotowa: ", bg="#34495E", fg="white")
+Obrot.pack(pady=3)
+
 Inic = Button(InfoFrame, text="Start" , bg="#34495E", fg="white",command=operacja)
 Inic.pack(pady=3)
 
-def krazekloop():
-    root.after(1000, krazekloop)
-    global playbutton
-    global krazek
-    global Speed1
-    global Speed2
-    if playbutton:
-        krazek.ruch(boundfunction,walldirection)
-        Speed1.configure(text="Prędkość(x): {}".format(krazek.v[0]))
-        Speed2.configure(text="Prędkość(y): {}".format(krazek.v[1]))
-        Pos.configure(text="Pozycja: {}".format(krazek.x))
-krazekloop()
+
 
 #------------------------------------------------------RIGHT SIDE-------------------------------------------------------#
+
+#Creating Canvas
+canvas = Canvas(Rightframe, bg="#D5DBDB", borderwidth=0, highlightthickness=8, highlightbackground="#382B46")
+canvas.pack(fill="both", expand=True)
+
+#creating a puck
+r1 = canvas.create_oval(10, 10, 50, 50, fill="red")
+
+
+#while playbutton:
+#    t = time.time()
+#    krazek.setmass(Masa.get())
+#    print(krazek.m)
+##    time.sleep(t-time.time()+0.025)
+#    break
+
+
+
+
+
 
 root.mainloop()
