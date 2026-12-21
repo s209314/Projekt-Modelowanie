@@ -14,6 +14,9 @@ root.resizable(False, False)
 root.grid_rowconfigure(0, weight=1)
 root.grid_columnconfigure(0, weight=1)
 
+#List for selected right now keys
+pressed = set()
+
 #Main two parents
 Leftframe = Frame(root, width=200, height=600, relief="sunken", bg="#34495E")
 Rightframe = Frame(root, width=800, height=600, borderwidth=10, relief="raised", bg="#D5DBDB")
@@ -40,48 +43,47 @@ def operacja():
 def zmiana(label,str):
     label.config(text=str)
 
-#Really basic movement with only possible one button pressed at the same time
-def move(event):
-    x1, y1, x2, y2 = canvas.coords(r1)
-    print(canvas.coords(r1))
+#Add or removes from list what is currently pressed
+def onKeyUp(event):
+    pressed.add(event.keysym.lower())
 
-    #Checking if puck won't get out from canvas
-    if(event.keysym == "Up"):
-        krazek.przyspieszaniey(-1)
-    if (event.keysym == "Down"):
-        krazek.przyspieszaniey(1)
-    if (event.keysym == "Left"):
-        krazek.przyspieszaniex(-1)
-    if (event.keysym == "Right"):
-        krazek.przyspieszaniex(1)
-    if (event.keysym.lower() == "e"):
-        krazek.przyspieszanieomega(-1)
-    if (event.keysym.lower() == "q"):
-        krazek.przyspieszanieomega(1)
+def onKeyDown(event):
+    pressed.discard(event.keysym.lower())
+
 
 def krazekloop():
     root.after(10, krazekloop)
     if playbutton:
 
-        #L  x: -0.04 #R  x: 18.2
-        if(krazek.x[0] < -0.04 or krazek.x[0] > 18.12):
-            krazek.przyspieszaniex(2 * (-krazek.v[0]))
-        #U y: -0.02  #D Y:13.12
-        if(krazek.x[1] < -0.0200 or krazek.x[1] > 13.1200):
-            krazek.przyspieszaniey(2 * (-krazek.v[1]))
-
-
+        #Bouncing off the walls
+        old_x = krazek.x.copy()
         krazek.ruch(boundfunction,walldirection)
         Speed1.configure(text="Prędkość(x): {}".format(round(krazek.v[0], 4)))
         Speed2.configure(text="Prędkość(y): {}".format(round(krazek.v[1], 4)))
         Pos.configure(text="Pozycja: {}".format(np.round(krazek.x, 4)))
         Obrot.configure(text="Predkosc obrotowa: {}".format(np.round(krazek.omega, 4)))
-        canvas.move(r1, krazek.v[0], krazek.v[1])
+
+        #Checking if any key is in pressed list and use it
+        if "up" in pressed and krazek.x[1] > YMIN + 0.01 :
+            krazek.przyspieszaniey(-0.05)
+        if "down" in pressed  and krazek.x[1] < YMAX - 0.01:
+            krazek.przyspieszaniey(0.05)
+        if "left" in pressed  and krazek.x[0] > XMIN + 0.01:
+            krazek.przyspieszaniex(-0.05)
+        if "right" in pressed and krazek.x[0] < XMAX - 0.01:
+            krazek.przyspieszaniex(0.05)
+        if "e" in pressed:
+            krazek.przyspieszanieomega(-0.05)
+        if "q" in pressed:
+            krazek.przyspieszanieomega(0.05)
+        print(krazek.r )
+        canvas.move(r1, *((krazek.x - old_x) * 40))
 krazekloop()
 
 
 #setting a movement for a puck
-root.bind("<KeyPress>", lambda event: move(event))
+root.bind("<KeyPress>", onKeyUp)
+root.bind("<KeyRelease>", onKeyDown)
 
 #------------------------------------------------------LEFT SIDE-------------------------------------------------------#
 
@@ -95,12 +97,13 @@ SurfaceFrame.pack(ipadx=10, ipady=10)
 #Possible user changes for Puck
 Masalabel= Label(PuckFrame, text="Mas", fg="white", bg="#34495E")
 Masalabel.pack(pady=5)
-Masa = Scale(PuckFrame, orient="horizontal", length=150, bg="#34495E", fg="white", highlightthickness=0,from_=1, to=25)
-Masa.config(command=krazek.setmass(m=Masa.get()))
+Masa = Scale(PuckFrame, orient="horizontal", length=150, bg="#34495E", fg="white", highlightthickness=0, command=krazek.setmass ,from_=1, to=15)
+
 Masa.pack()
 
 Label(PuckFrame, text="Promien", bg="#34495E", fg="white").pack(pady=5)
-Scale(PuckFrame, orient="horizontal", length=150, highlightthickness=0, bg="#34495E", fg="white").pack()
+Promien = Scale(PuckFrame, orient="horizontal", length=150, highlightthickness=0, bg="#34495E", fg="white", command=krazek.setradius, from_=1, to=15)
+Promien.pack()
 
 #Possible user changes for Surface and walls
 Label(SurfaceFrame, text="Tarcie powierzchni", fg="white", bg="#34495E").pack(pady=5)
