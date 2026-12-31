@@ -4,15 +4,16 @@ class puck:
         self.v=np.array((0.0,0.0))
         self.omega=0
         self.x=np.array((0.0,0.0))
-        self.mi = 0.3
+        self.weights = (i * 0.02 for i in range(100))
+        self.mi = 0
         self.nu = 0.0000001
         self.thickness = 0.000001
-        self.r=1
+        self.r=0.2
         self.m=10
     def setvisc(self, lepkosc):
-        self.nu = float(lepkosc)
+        self.nu = lepkosc
     def setmi(self, tarcie):
-        self.mi = float(tarcie)
+        self.mi = tarcie
     def liniowy(self, t=0.025):
         try:
             dvx=float()
@@ -29,27 +30,40 @@ class puck:
         self.omega = self.omega - domega*t
     def zderzenie(self, walldirection):
         n = walldirection(self.x, self.v)
-        t = np.array((-n[1], n[0]))
+        modn= 1/np.linalg.norm(n)
+        n=n*modn
+        t = np.array((n[1], -n[0]))
         vn = np.dot(self.v, n)
+        vpar = n*vn
         vt = np.dot(self.v, t)
-        if vn >= 0:
-            return
-
-        jn = 2 * self.m * abs(vn)
-
-        u = vt - self.omega * self.r
-        jt = -self.m * u / 3
+        vper = t*vt
+        jn = 2 * abs(vt)
+        direct=np.sign(vpar[0]*vper[1]-vpar[1]*vper[0])
+        u =  vn - direct * self.omega * self.r
+        jt = u / 3
         jmax = self.mi * jn
-        jt = max(-jmax, min(jmax, jt))
+        jt =  direct*min(jmax, abs(jt))
 
-        self.v = -vn * n + (vt + jt / self.m) * t
-        self.omega = self.omega - 2 * jt / (self.m * self.r)
+        self.v = (vn + jt) * n - vt * t
+        self.omega = self.omega - 2 * jt /self.r
 
-    def ruch(self, borderfunction, walldirection, t=0.025):
-        self.x = self.x + self.v * t
-        self.liniowy(t)
-        if not borderfunction(self.x):
-            self.zderzenie(walldirection)
+    def boundscheck(self, borderfunction2, t=0.025):
+        start = self.x
+        end = self.x + self.v * t
+        for i in self.weights:
+            point = (end * i + start * (2 - i))/2
+            if borderfunction2(point,self.v):
+                return i * t / 2
+        return t
+    def ruch(self, borderfunction2,walldirection2, t=0.025):
+        self.weights = (i * 0.02 for i in range(100))
+        t0 = self.boundscheck(borderfunction2, t)
+        t = t - t0
+        self.x= self.x + self.v*t0
+        self.liniowy(t0)
+        if t>0:
+            self.zderzenie(walldirection2)
+            self.x = self.x + self.v*t
     def przyspieszaniex(self, delta):
         self.v[0] = self.v[0] + delta
     def przyspieszaniey(self, delta):
@@ -61,6 +75,6 @@ class puck:
     def predkoscobr(self):
         return self.omega
     def setmass(self, m):
-        self.m=float(m)
+        self.m=m
     def setradius(self, r):
-        self.r=float(r)
+        self.r=r
